@@ -6,6 +6,32 @@ use PHPUnit\Framework\TestCase;
 
 final class DndErrorsTest extends TestCase
 {
+    public function testBuiltInArchetypeFilesAreResolvableBySlug(): void
+    {
+        $resolve = new \ReflectionMethod(\Calvert\DndErrors\DndErrors::class, 'resolveArchetype');
+        $resolve->setAccessible(true);
+
+        $files = glob(dirname(__DIR__) . '/src/Archetype/*.php');
+        $this->assertNotFalse($files);
+
+        $found = 0;
+        foreach ($files as $file) {
+            $name = basename($file, '.php');
+            if ($name === 'ArchetypeInterface') {
+                continue;
+            }
+
+            $class = 'Calvert\\DndErrors\\Archetype\\' . $name;
+            $this->assertTrue(is_a($class, \Calvert\DndErrors\Archetype\ArchetypeInterface::class, true), $class);
+            $slug = (new $class())->getSlug();
+            $resolved = $resolve->invoke(null, $slug);
+            $this->assertSame($slug, $resolved->getSlug());
+            $found++;
+        }
+
+        $this->assertGreaterThan(0, $found);
+    }
+
     public function testUnknownArchetypeSlugThrows(): void
     {
         $result = $this->runPhp(<<<'PHP'
@@ -91,6 +117,111 @@ PHP);
 
         $this->assertStringContainsString('spell failed', $result['output']);
         $this->assertStringContainsString('🧙', $result['output']);
+        $this->assertStringNotContainsString('<!DOCTYPE html>', $result['output']);
+    }
+
+    public function testHtmlFormatEscapesMessageContent(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::boot(array(
+    'archetype' => 'wizard',
+    'exit' => false,
+    'format' => 'html',
+));
+throw new \RuntimeException('<script>alert(1)</script>');
+PHP);
+
+        $this->assertStringContainsString('<!DOCTYPE html>', $result['output']);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $result['output']);
+        $this->assertStringNotContainsString('<script>alert(1)</script>', $result['output']);
+    }
+
+    public function testAutoFormatUsesTextInCli(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::boot(array(
+    'archetype' => 'wizard',
+    'exit' => false,
+    'format' => 'auto',
+));
+throw new \RuntimeException('cli auto');
+PHP);
+
+        $this->assertStringContainsString('cli auto', $result['output']);
+        $this->assertStringNotContainsString('<!DOCTYPE html>', $result['output']);
+    }
+
+    public function testUnknownFormatThrows(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+try {
+    \Calvert\DndErrors\DndErrors::boot(array('format' => 'xml'));
+    fwrite(STDERR, "expected exception\n");
+    exit(2);
+} catch (\InvalidArgumentException $e) {
+    echo $e->getMessage();
+}
+PHP);
+
+        $this->assertSame(0, $result['code'], $result['output']);
+        $this->assertStringContainsString('xml', $result['output']);
+        $this->assertStringContainsString('html', $result['output']);
+    }
+
+    public function testCustomArchetypeCanBeSelectedAndListed(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::registerArchetype(new class implements \Calvert\DndErrors\Archetype\ArchetypeInterface {
+    public function getSlug(): string
+    {
+        return 'artificer';
+    }
+
+    public function render(\Calvert\DndErrors\ErrorContext $context): string
+    {
+        return 'ARTIFICER: ' . $context->message;
+    }
+});
+
+try {
+    \Calvert\DndErrors\DndErrors::boot(array('archetype' => 'not-a-class'));
+} catch (\InvalidArgumentException $e) {
+    echo $e->getMessage() . "\n";
+}
+
+\Calvert\DndErrors\DndErrors::boot(array('archetype' => 'artificer', 'exit' => false));
+throw new \RuntimeException('gear jammed');
+PHP);
+
+        $this->assertStringContainsString('artificer', $result['output']);
+        $this->assertStringContainsString('ARTIFICER: gear jammed', $result['output']);
+    }
+
+    public function testRegisterArchetypeAfterBootThrows(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::boot(array('archetype' => 'wizard', 'exit' => false));
+try {
+    \Calvert\DndErrors\DndErrors::registerArchetype(new class implements \Calvert\DndErrors\Archetype\ArchetypeInterface {
+        public function getSlug(): string
+        {
+            return 'artificer';
+        }
+
+        public function render(\Calvert\DndErrors\ErrorContext $context): string
+        {
+            return $context->message;
+        }
+    });
+    fwrite(STDERR, "expected exception\n");
+    exit(2);
+} catch (\RuntimeException $e) {
+    echo $e->getMessage();
+}
+PHP);
+
+        $this->assertSame(0, $result['code'], $result['output']);
+        $this->assertStringContainsString('before boot()', $result['output']);
     }
 
     /**

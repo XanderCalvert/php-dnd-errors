@@ -20,15 +20,64 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Calvert\DndErrors\DndErrors;
 
 DndErrors::boot([
-    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'cleric', 'barbarian', 'druid', 'fighter', 'monk', 'sorcerer', 'warlock', or 'random'
+    'archetype' => 'wizard', // any built-in slug below, a registered slug, or 'random'
     'exit' => true, // default: true
+    'format' => 'text', // 'text', 'html', or 'auto'
 ]);
 ```
 
 ## Options
 
-- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, `'barbarian'`, `'druid'`, `'fighter'`, `'monk'`, `'sorcerer'`, `'warlock'`, or `'random'` (default: `'random'`). An unknown slug throws `InvalidArgumentException` listing the valid slugs.
+- `archetype`: any built-in slug listed below, a slug added with `registerArchetype()`, or `'random'` (default: `'random'`). An unknown slug throws `InvalidArgumentException` listing the valid slugs.
 - `exit`: `true` or `false` - Whether to exit after rendering uncaught errors (default: `true`)
+- `format`: `'text'` (default), `'html'`, or `'auto'`. HTML output is a small self-contained page with message content escaped. `'auto'` uses HTML when not running in CLI, and text in CLI.
+
+## Built-in archetypes
+
+- `barbarian`
+- `bard`
+- `cleric`
+- `druid`
+- `fighter`
+- `monk`
+- `paladin`
+- `ranger`
+- `rogue`
+- `sorcerer`
+- `warlock`
+- `wizard`
+
+## Adding an archetype
+
+Add `src/Archetype/Name.php`, `tests/Archetype/NameTest.php`, and one line to the built-in archetypes list. Nothing else is required.
+
+## Custom archetypes
+
+Implement `ArchetypeInterface` and register the class **before** `boot()`. The slug can then be passed as `archetype`, and it is included when `archetype` is `'random'`.
+
+```php
+<?php
+
+use Calvert\DndErrors\Archetype\ArchetypeInterface;
+use Calvert\DndErrors\DndErrors;
+use Calvert\DndErrors\ErrorContext;
+
+final class Artificer implements ArchetypeInterface
+{
+    public function getSlug(): string
+    {
+        return 'artificer';
+    }
+
+    public function render(ErrorContext $context): string
+    {
+        return 'The artificer inspects the device: ' . $context->message . "\n";
+    }
+}
+
+DndErrors::registerArchetype(new Artificer());
+DndErrors::boot(['archetype' => 'artificer']);
+```
 
 ## Features
 
@@ -38,6 +87,8 @@ DndErrors::boot([
 - Leaves notices and deprecations to PHP
 - Themed error messages with D&D archetype personality
 - Context-aware flavor text based on error types
+- Optional HTML output
+- Custom archetypes via `registerArchetype()`
 
 ## Example
 
