@@ -1,0 +1,117 @@
+<?php
+
+namespace Calvert\DndErrors\Tests;
+
+use PHPUnit\Framework\TestCase;
+
+final class DndErrorsTest extends TestCase
+{
+    public function testUnknownArchetypeSlugThrows(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+try {
+    \Calvert\DndErrors\DndErrors::boot(array('archetype' => 'not-a-class'));
+    fwrite(STDERR, "expected exception\n");
+    exit(2);
+} catch (\InvalidArgumentException $e) {
+    echo $e->getMessage();
+}
+PHP);
+
+        $this->assertSame(0, $result['code'], $result['output']);
+        $this->assertStringContainsString('not-a-class', $result['output']);
+        $this->assertStringContainsString('wizard', $result['output']);
+        $this->assertStringContainsString('random', $result['output']);
+    }
+
+    public function testKnownArchetypeSlugBoots(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::boot(array('archetype' => 'wizard', 'exit' => false));
+echo "booted\n";
+PHP);
+
+        $this->assertSame(0, $result['code'], $result['output']);
+        $this->assertStringContainsString('booted', $result['output']);
+    }
+
+    public function testNoticeLevelErrorsAreLeftToPhp(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+error_reporting(E_ALL);
+\Calvert\DndErrors\DndErrors::boot(array('archetype' => 'wizard', 'exit' => true));
+$handler = set_error_handler(static function (): bool {
+    return false;
+});
+restore_error_handler();
+
+$severities = array(E_NOTICE, E_USER_NOTICE, E_DEPRECATED, E_USER_DEPRECATED);
+if (defined('E_STRICT')) {
+    $severities[] = E_STRICT;
+}
+
+foreach ($severities as $severity) {
+    $handled = $handler($severity, 'passthrough', __FILE__, __LINE__);
+    if ($handled !== false) {
+        fwrite(STDERR, "expected false for severity {$severity}\n");
+        exit(2);
+    }
+}
+
+trigger_error('just a notice', E_USER_NOTICE);
+trigger_error('just deprecated', E_USER_DEPRECATED);
+echo "continued\n";
+PHP);
+
+        $this->assertSame(0, $result['code'], $result['output']);
+        $this->assertStringContainsString('continued', $result['output']);
+        $this->assertStringNotContainsString('🧙', $result['output']);
+    }
+
+    public function testWarningsAreRenderedWithoutExitingWhenDisabled(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::boot(array('archetype' => 'wizard', 'exit' => false));
+trigger_error('bad warning', E_USER_WARNING);
+echo "continued\n";
+PHP);
+
+        $this->assertSame(0, $result['code'], $result['output']);
+        $this->assertStringContainsString('bad warning', $result['output']);
+        $this->assertStringContainsString('🧙', $result['output']);
+        $this->assertStringContainsString('continued', $result['output']);
+    }
+
+    public function testUncaughtExceptionIsRendered(): void
+    {
+        $result = $this->runPhp(<<<'PHP'
+\Calvert\DndErrors\DndErrors::boot(array('archetype' => 'wizard', 'exit' => false));
+throw new \RuntimeException('spell failed');
+PHP);
+
+        $this->assertStringContainsString('spell failed', $result['output']);
+        $this->assertStringContainsString('🧙', $result['output']);
+    }
+
+    /**
+     * @return array{code: int, output: string}
+     */
+    private function runPhp(string $code): array
+    {
+        $autoload = dirname(__DIR__) . '/vendor/autoload.php';
+        $file = tempnam(sys_get_temp_dir(), 'dnd');
+        $this->assertNotFalse($file);
+
+        file_put_contents($file, "<?php\nrequire " . var_export($autoload, true) . ";\n" . $code);
+
+        $output = array();
+        $exitCode = 0;
+        exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($file) . ' 2>&1', $output, $exitCode);
+        unlink($file);
+
+        return array(
+            'code' => $exitCode,
+            'output' => implode("\n", $output),
+        );
+    }
+}

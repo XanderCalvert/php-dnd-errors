@@ -16,6 +16,7 @@ use Calvert\DndErrors\Archetype\Monk;
 use Calvert\DndErrors\Archetype\Sorcerer;
 use Calvert\DndErrors\Archetype\Warlock;
 use ErrorException;
+use InvalidArgumentException;
 use Throwable;
 
 final class DndErrors
@@ -36,12 +37,12 @@ final class DndErrors
             return;
         }
 
-        self::$booted = true;
-
         $archetypeSlug = isset($options['archetype']) ? (string) $options['archetype'] : 'random';
         $shouldExit  = array_key_exists('exit', $options) ? (bool) $options['exit'] : true;
 
         $archetype = self::resolveArchetype($archetypeSlug);
+
+        self::$booted = true;
 
         set_exception_handler(function (Throwable $throwable) use ($archetype, $shouldExit): void {
             $context = self::contextFromThrowable($throwable);
@@ -63,6 +64,20 @@ final class DndErrors
 ): bool {
             // Respect @-suppression.
             if ((error_reporting() & $severity) === 0) {
+                return false;
+            }
+
+            // Leave notices and deprecations to PHP.
+            $passthrough = array(
+                E_NOTICE,
+                E_USER_NOTICE,
+                E_DEPRECATED,
+                E_USER_DEPRECATED,
+            );
+            if (defined('E_STRICT')) {
+                $passthrough[] = E_STRICT;
+            }
+            if (in_array($severity, $passthrough, true)) {
                 return false;
             }
 
@@ -143,8 +158,12 @@ final class DndErrors
             return $available[$slug];
         }
 
-        // Fallback: keep it safe.
-        return $available['wizard'];
+        $valid = array_keys($available);
+        $valid[] = 'random';
+
+        throw new InvalidArgumentException(
+            'Unknown archetype "' . $slug . '". Valid slugs: ' . implode(', ', $valid) . '.'
+        );
     }
 
     private static function contextFromThrowable(Throwable $throwable): ErrorContext
@@ -163,7 +182,8 @@ final class DndErrors
     {
         // For v0.1 keep it simple: plain text output.
         // In a later version, you can add HTML mode and WordPress wp_die integration.
-        if (PHP_SAPI !== 'cli') {
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            http_response_code(500);
             header('Content-Type: text/plain; charset=utf-8', true);
         }
 
