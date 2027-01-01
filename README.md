@@ -49,7 +49,7 @@ DndErrors::boot([
 
 ## Adding an archetype
 
-Add `src/Archetype/Name.php`, `tests/Archetype/NameTest.php`, and one line to the built-in archetypes list. Nothing else is required.
+Add `src/Archetype/Name.php` and `tests/Archetype/NameTest.php`. Built-in archetypes are discovered automatically. Add the slug to the list above.
 
 ## Custom archetypes
 
@@ -102,19 +102,8 @@ use Calvert\DndErrors\DndErrors;
 DndErrors::boot(['archetype' => 'paladin']);
 
 // Trigger an error
-$array = null;
-count($array);
+undefinedFunctionCall();
 ```
-
-## TODO
-
-### Additional Classes
-
-We're planning to add more D&D classes as archetypes! If you'd like a specific class added sooner, feel free to open a pull request.
-
-Some ideas for future classes:
-- Bard
-- ...and more!
 
 ## Development
 

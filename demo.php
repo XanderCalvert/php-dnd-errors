@@ -18,9 +18,11 @@ switch ($errorType) {
         break;
 
     case 1:
-        // Null pointer / count() on null (deprecated warning in PHP 8.1+)
+        // foreach() on null
         $array = null;
-        count($array);
+        foreach ($array as $item) {
+            echo $item;
+        }
         break;
 
     case 2:
