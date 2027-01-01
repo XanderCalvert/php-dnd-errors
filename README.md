@@ -20,14 +20,14 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Calvert\DndErrors\DndErrors;
 
 DndErrors::boot([
-    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'barbarian', or 'random'
+    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'barbarian', or 'random'
     'exit' => true, // default: true
 ]);
 ```
 
 ## Options
 
-- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'barbarian'`, or `'random'` (default: `'random'`)
+- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'barbarian'`, or `'random'` (default: `'random'`)
 - `exit`: `true` or `false` - Whether to exit after rendering uncaught errors (default: `true`)
 
 ## Features
@@ -64,7 +64,6 @@ Some ideas for future classes:
 - Bard
 - Cleric
 - Fighter
-- Rogue
 - Sorcerer
 - ...and more!
 
