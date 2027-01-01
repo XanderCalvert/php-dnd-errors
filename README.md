@@ -39,9 +39,11 @@ DndErrors::boot([
 - `cleric`
 - `druid`
 - `fighter`
+- `monk`
 - `paladin`
 - `ranger`
 - `rogue`
+- `sorcerer`
 - `wizard`
 
 ## Adding an archetype
@@ -111,7 +113,6 @@ We're planning to add more D&D classes as archetypes! If you'd like a specific c
 
 Some ideas for future classes:
 - Bard
-- Sorcerer
 - ...and more!
 
 ## Development
