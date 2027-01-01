@@ -3,32 +3,42 @@
 namespace Calvert\DndErrors;
 
 use Calvert\DndErrors\Archetype\ArchetypeInterface;
-use Calvert\DndErrors\Archetype\Paladin;
-use Calvert\DndErrors\Archetype\Wizard;
-use Calvert\DndErrors\Archetype\Ranger;
-use Calvert\DndErrors\Archetype\Bard;
-use Calvert\DndErrors\Archetype\Rogue;
-use Calvert\DndErrors\Archetype\Cleric;
-use Calvert\DndErrors\Archetype\Barbarian;
-use Calvert\DndErrors\Archetype\Druid;
-use Calvert\DndErrors\Archetype\Fighter;
-use Calvert\DndErrors\Archetype\Monk;
-use Calvert\DndErrors\Archetype\Sorcerer;
-use Calvert\DndErrors\Archetype\Warlock;
 use ErrorException;
 use InvalidArgumentException;
+use RuntimeException;
 use Throwable;
 
 final class DndErrors
 {
     private static bool $booted = false;
 
+    /** @var array<string, ArchetypeInterface> */
+    private static array $customArchetypes = array();
+
+    private static string $format = 'text';
+
+    /**
+     * Register a custom archetype. Must be called before boot().
+     */
+    public static function registerArchetype(ArchetypeInterface $archetype): void
+    {
+        if (self::$booted) {
+            throw new RuntimeException('registerArchetype() must be called before boot().');
+        }
+
+        $slug = $archetype->getSlug();
+        if ($slug === '' || $slug === 'random') {
+            throw new InvalidArgumentException('Invalid archetype slug "' . $slug . '".');
+        }
+
+        self::$customArchetypes[$slug] = $archetype;
+    }
+
     /**
      * @param array $options {
-     *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'
-     *         |'cleric'|'barbarian'|'druid'|'fighter'|'monk'|'sorcerer'
-     *         |'warlock'|'random'
+     *     @type string $archetype any built-in or registered archetype slug, or random
      *     @type bool   $exit Whether to exit after rendering uncaught errors. Default true.
+     *     @type string $format 'text'|'html'|'auto'. Default text. auto uses html when not CLI.
      * }
      */
     public static function boot(array $options = array()): void
@@ -39,9 +49,17 @@ final class DndErrors
 
         $archetypeSlug = isset($options['archetype']) ? (string) $options['archetype'] : 'random';
         $shouldExit  = array_key_exists('exit', $options) ? (bool) $options['exit'] : true;
+        $format = isset($options['format']) ? (string) $options['format'] : 'text';
+
+        if (!in_array($format, array('text', 'html', 'auto'), true)) {
+            throw new InvalidArgumentException(
+                'Unknown format "' . $format . '". Valid formats: text, html, auto.'
+            );
+        }
 
         $archetype = self::resolveArchetype($archetypeSlug);
 
+        self::$format = $format;
         self::$booted = true;
 
         set_exception_handler(function (Throwable $throwable) use ($archetype, $shouldExit): void {
@@ -132,20 +150,22 @@ final class DndErrors
 
     private static function resolveArchetype(string $slug): ArchetypeInterface
     {
-        $available = array(
-            'paladin' => new Paladin(),
-            'wizard' => new Wizard(),
-            'ranger' => new Ranger(),
-            'bard' => new Bard(),
-            'rogue' => new Rogue(),
-            'cleric' => new Cleric(),
-            'barbarian' => new Barbarian(),
-            'druid' => new Druid(),
-            'fighter' => new Fighter(),
-            'monk' => new Monk(),
-            'sorcerer' => new Sorcerer(),
-            'warlock' => new Warlock(),
-        );
+        $available = array();
+        foreach (glob(__DIR__ . '/Archetype/*.php') ?: array() as $file) {
+            $name = basename($file, '.php');
+            $class = 'Calvert\\DndErrors\\Archetype\\' . $name;
+            if ($name === 'ArchetypeInterface' || !is_a($class, ArchetypeInterface::class, true)) {
+                continue;
+            }
+
+            $archetype = new $class();
+            $available[$archetype->getSlug()] = $archetype;
+        }
+        ksort($available);
+
+        foreach (self::$customArchetypes as $customSlug => $customArchetype) {
+            $available[$customSlug] = $customArchetype;
+        }
 
         if ($slug === 'random') {
             $keys = array_keys($available);
@@ -180,13 +200,25 @@ final class DndErrors
 
     private static function emit(string $output): void
     {
-        // For v0.1 keep it simple: plain text output.
-        // In a later version, you can add HTML mode and WordPress wp_die integration.
+        $useHtml = self::$format === 'html'
+            || (self::$format === 'auto' && PHP_SAPI !== 'cli');
+
         if (PHP_SAPI !== 'cli' && !headers_sent()) {
             http_response_code(500);
-            header('Content-Type: text/plain; charset=utf-8', true);
+            $contentType = $useHtml ? 'text/html' : 'text/plain';
+            header('Content-Type: ' . $contentType . '; charset=utf-8', true);
         }
 
-        echo $output;
+        echo $useHtml ? self::toHtml($output) : $output;
+    }
+
+    private static function toHtml(string $output): string
+    {
+        $escaped = htmlspecialchars($output, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+
+        return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            . '<title>Error</title><style>body{font-family:sans-serif;background:#1b1b1b;'
+            . 'color:#eee;margin:2rem}pre{white-space:pre-wrap}</style></head>'
+            . '<body><pre>' . $escaped . '</pre></body></html>' . "\n";
     }
 }
