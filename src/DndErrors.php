@@ -12,6 +12,7 @@ use Calvert\DndErrors\Archetype\Cleric;
 use Calvert\DndErrors\Archetype\Barbarian;
 use Calvert\DndErrors\Archetype\Druid;
 use Calvert\DndErrors\Archetype\Fighter;
+use Calvert\DndErrors\Archetype\Monk;
 use ErrorException;
 use InvalidArgumentException;
 use Throwable;
@@ -23,7 +24,7 @@ final class DndErrors
     /**
      * @param array $options {
      *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'
-     *         |'cleric'|'barbarian'|'druid'|'fighter'|'random'
+     *         |'cleric'|'barbarian'|'druid'|'fighter'|'monk'|'random'
      *     @type bool   $exit Whether to exit after rendering uncaught errors. Default true.
      * }
      */
@@ -138,6 +139,7 @@ final class DndErrors
             'barbarian' => new Barbarian(),
             'druid' => new Druid(),
             'fighter' => new Fighter(),
+            'monk' => new Monk(),
         );
 
         if ($slug === 'random') {
