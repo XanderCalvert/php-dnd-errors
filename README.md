@@ -20,7 +20,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Calvert\DndErrors\DndErrors;
 
 DndErrors::boot([
-    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'cleric', or 'random'
+    'archetype' => 'wizard', // any built-in slug below, a registered slug, or 'random'
     'exit' => true, // default: true
     'format' => 'text', // 'text', 'html', or 'auto'
 ]);
@@ -28,9 +28,22 @@ DndErrors::boot([
 
 ## Options
 
-- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, or `'random'` (default: `'random'`). An unknown slug throws `InvalidArgumentException` listing the valid slugs.
+- `archetype`: any built-in slug listed below, a slug added with `registerArchetype()`, or `'random'` (default: `'random'`). An unknown slug throws `InvalidArgumentException` listing the valid slugs.
 - `exit`: `true` or `false` - Whether to exit after rendering uncaught errors (default: `true`)
 - `format`: `'text'` (default), `'html'`, or `'auto'`. HTML output is a small self-contained page with message content escaped. `'auto'` uses HTML when not running in CLI, and text in CLI.
+
+## Built-in archetypes
+
+- `bard`
+- `cleric`
+- `paladin`
+- `ranger`
+- `rogue`
+- `wizard`
+
+## Adding an archetype
+
+Add `src/Archetype/Name.php`, `tests/Archetype/NameTest.php`, and one line to the built-in archetypes list. Nothing else is required.
 
 ## Custom archetypes
 

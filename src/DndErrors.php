@@ -3,12 +3,6 @@
 namespace Calvert\DndErrors;
 
 use Calvert\DndErrors\Archetype\ArchetypeInterface;
-use Calvert\DndErrors\Archetype\Paladin;
-use Calvert\DndErrors\Archetype\Wizard;
-use Calvert\DndErrors\Archetype\Ranger;
-use Calvert\DndErrors\Archetype\Bard;
-use Calvert\DndErrors\Archetype\Rogue;
-use Calvert\DndErrors\Archetype\Cleric;
 use ErrorException;
 use InvalidArgumentException;
 use RuntimeException;
@@ -42,7 +36,7 @@ final class DndErrors
 
     /**
      * @param array $options {
-     *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'|'cleric'|'random'
+     *     @type string $archetype any built-in or registered archetype slug, or random
      *     @type bool   $exit Whether to exit after rendering uncaught errors. Default true.
      *     @type string $format 'text'|'html'|'auto'. Default text. auto uses html when not CLI.
      * }
@@ -156,14 +150,18 @@ final class DndErrors
 
     private static function resolveArchetype(string $slug): ArchetypeInterface
     {
-        $available = array(
-            'paladin' => new Paladin(),
-            'wizard' => new Wizard(),
-            'ranger' => new Ranger(),
-            'bard' => new Bard(),
-            'rogue' => new Rogue(),
-            'cleric' => new Cleric(),
-        );
+        $available = array();
+        foreach (glob(__DIR__ . '/Archetype/*.php') ?: array() as $file) {
+            $name = basename($file, '.php');
+            $class = 'Calvert\\DndErrors\\Archetype\\' . $name;
+            if ($name === 'ArchetypeInterface' || !is_a($class, ArchetypeInterface::class, true)) {
+                continue;
+            }
+
+            $archetype = new $class();
+            $available[$archetype->getSlug()] = $archetype;
+        }
+        ksort($available);
 
         foreach (self::$customArchetypes as $customSlug => $customArchetype) {
             $available[$customSlug] = $customArchetype;

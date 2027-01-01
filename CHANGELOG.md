@@ -6,6 +6,7 @@
 
 - `boot()` option `format`: `text` (default), `html` (escaped self-contained page), or `auto` (HTML when not CLI, text in CLI).
 - `DndErrors::registerArchetype()` for custom archetypes. Call it before `boot()`. Registered slugs work as the `archetype` option and are included in `random`.
+- Built-in archetypes are discovered from `src/Archetype/*.php`, so adding a class no longer requires editing `DndErrors`.
 
 ### Changed
 

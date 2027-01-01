@@ -6,6 +6,32 @@ use PHPUnit\Framework\TestCase;
 
 final class DndErrorsTest extends TestCase
 {
+    public function testBuiltInArchetypeFilesAreResolvableBySlug(): void
+    {
+        $resolve = new \ReflectionMethod(\Calvert\DndErrors\DndErrors::class, 'resolveArchetype');
+        $resolve->setAccessible(true);
+
+        $files = glob(dirname(__DIR__) . '/src/Archetype/*.php');
+        $this->assertNotFalse($files);
+
+        $found = 0;
+        foreach ($files as $file) {
+            $name = basename($file, '.php');
+            if ($name === 'ArchetypeInterface') {
+                continue;
+            }
+
+            $class = 'Calvert\\DndErrors\\Archetype\\' . $name;
+            $this->assertTrue(is_a($class, \Calvert\DndErrors\Archetype\ArchetypeInterface::class, true), $class);
+            $slug = (new $class())->getSlug();
+            $resolved = $resolve->invoke(null, $slug);
+            $this->assertSame($slug, $resolved->getSlug());
+            $found++;
+        }
+
+        $this->assertGreaterThan(0, $found);
+    }
+
     public function testUnknownArchetypeSlugThrows(): void
     {
         $result = $this->runPhp(<<<'PHP'
