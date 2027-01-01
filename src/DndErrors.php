@@ -9,6 +9,11 @@ use Calvert\DndErrors\Archetype\Ranger;
 use Calvert\DndErrors\Archetype\Bard;
 use Calvert\DndErrors\Archetype\Rogue;
 use Calvert\DndErrors\Archetype\Cleric;
+use Calvert\DndErrors\Archetype\Barbarian;
+use Calvert\DndErrors\Archetype\Druid;
+use Calvert\DndErrors\Archetype\Fighter;
+use Calvert\DndErrors\Archetype\Monk;
+use Calvert\DndErrors\Archetype\Sorcerer;
 use Calvert\DndErrors\Archetype\Warlock;
 use ErrorException;
 use Throwable;
@@ -19,7 +24,9 @@ final class DndErrors
 
     /**
      * @param array $options {
-     *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'|'cleric'|'warlock'|'random'
+     *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'
+     *         |'cleric'|'barbarian'|'druid'|'fighter'|'monk'|'sorcerer'
+     *         |'warlock'|'random'
      *     @type bool   $exit Whether to exit after rendering uncaught errors. Default true.
      * }
      */
@@ -117,6 +124,11 @@ final class DndErrors
             'bard' => new Bard(),
             'rogue' => new Rogue(),
             'cleric' => new Cleric(),
+            'barbarian' => new Barbarian(),
+            'druid' => new Druid(),
+            'fighter' => new Fighter(),
+            'monk' => new Monk(),
+            'sorcerer' => new Sorcerer(),
             'warlock' => new Warlock(),
         );
 
