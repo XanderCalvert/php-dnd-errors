@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- `boot()` option `format`: `text` (default), `html` (escaped self-contained page), or `auto` (HTML when not CLI, text in CLI).
+- `DndErrors::registerArchetype()` for custom archetypes. Call it before `boot()`. Registered slugs work as the `archetype` option and are included in `random`.
+
 ### Changed
 
 - Notice-level errors (`E_NOTICE`, `E_USER_NOTICE`, `E_DEPRECATED`, `E_USER_DEPRECATED`, and `E_STRICT` when defined) are left to PHP instead of being rendered as themed errors.
