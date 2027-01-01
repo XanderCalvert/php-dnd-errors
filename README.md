@@ -20,14 +20,14 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Calvert\DndErrors\DndErrors;
 
 DndErrors::boot([
-    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'cleric', 'fighter', or 'random'
+    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'cleric', 'barbarian', 'druid', 'fighter', or 'random'
     'exit' => true, // default: true
 ]);
 ```
 
 ## Options
 
-- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, `'fighter'`, or `'random'` (default: `'random'`)
+- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, `'barbarian'`, `'druid'`, `'fighter'`, or `'random'` (default: `'random'`)
 - `exit`: `true` or `false` - Whether to exit after rendering uncaught errors (default: `true`)
 
 ## Features
@@ -74,6 +74,7 @@ This project uses PHP CodeSniffer with PSR-12 standard for code quality and PHPU
 composer test
 
 # Check code style
+composer lint
 composer check
 
 # Auto-fix code style issues
@@ -84,6 +85,12 @@ vendor/bin/phpunit
 vendor/bin/phpcs --standard=PSR12 src/
 vendor/bin/phpcbf --standard=PSR12 src/
 ```
+
+## Releasing
+
+Push a `vX.Y.Z` tag. The release workflow runs the tests, then creates a GitHub release for that tag with generated notes. Packagist picks up the new version through its GitHub hook.
+
+Optionally set the repository secrets `PACKAGIST_USERNAME` and `PACKAGIST_TOKEN` so the same workflow can also trigger a Packagist update through the API.
 
 ## License
 
