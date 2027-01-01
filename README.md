@@ -20,14 +20,14 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Calvert\DndErrors\DndErrors;
 
 DndErrors::boot([
-    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'cleric', 'barbarian', 'druid', 'fighter', or 'random'
+    'archetype' => 'wizard', // 'paladin', 'ranger', 'wizard', 'rogue', 'cleric', 'barbarian', 'druid', 'fighter', 'monk', or 'random'
     'exit' => true, // default: true
 ]);
 ```
 
 ## Options
 
-- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, `'barbarian'`, `'druid'`, `'fighter'`, or `'random'` (default: `'random'`)
+- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, `'barbarian'`, `'druid'`, `'fighter'`, `'monk'`, or `'random'` (default: `'random'`)
 - `exit`: `true` or `false` - Whether to exit after rendering uncaught errors (default: `true`)
 
 ## Features
