@@ -27,7 +27,7 @@ DndErrors::boot([
 
 ## Options
 
-- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, or `'random'` (default: `'random'`)
+- `archetype`: `'paladin'`, `'ranger'`, `'wizard'`, `'rogue'`, `'cleric'`, or `'random'` (default: `'random'`). An unknown slug throws `InvalidArgumentException` listing the valid slugs.
 - `exit`: `true` or `false` - Whether to exit after rendering uncaught errors (default: `true`)
 
 ## Features
@@ -35,6 +35,7 @@ DndErrors::boot([
 - Captures uncaught exceptions
 - Converts PHP errors to exceptions
 - Handles fatal errors
+- Leaves notices and deprecations to PHP
 - Themed error messages with D&D archetype personality
 - Context-aware flavor text based on error types
 
