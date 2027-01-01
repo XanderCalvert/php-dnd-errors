@@ -8,6 +8,7 @@ use Calvert\DndErrors\Archetype\Wizard;
 use Calvert\DndErrors\Archetype\Ranger;
 use Calvert\DndErrors\Archetype\Bard;
 use Calvert\DndErrors\Archetype\Rogue;
+use Calvert\DndErrors\Archetype\Monk;
 use ErrorException;
 use Throwable;
 
@@ -17,7 +18,7 @@ final class DndErrors
 
     /**
      * @param array $options {
-     *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'|'random'
+     *     @type string $archetype 'paladin'|'ranger'|'wizard'|'bard'|'rogue'|'monk'|'random'
      *     @type bool   $exit Whether to exit after rendering uncaught errors. Default true.
      * }
      */
@@ -114,6 +115,7 @@ final class DndErrors
             'ranger' => new Ranger(),
             'bard' => new Bard(),
             'rogue' => new Rogue(),
+            'monk' => new Monk(),
         );
 
         if ($slug === 'random') {
