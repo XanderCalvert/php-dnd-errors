@@ -77,6 +77,7 @@ This project uses PHP CodeSniffer with PSR-12 standard for code quality and PHPU
 composer test
 
 # Check code style
+composer lint
 composer check
 
 # Auto-fix code style issues
@@ -87,6 +88,12 @@ vendor/bin/phpunit
 vendor/bin/phpcs --standard=PSR12 src/
 vendor/bin/phpcbf --standard=PSR12 src/
 ```
+
+## Releasing
+
+Push a `vX.Y.Z` tag. The release workflow runs the tests, then creates a GitHub release for that tag with generated notes. Packagist picks up the new version through its GitHub hook.
+
+Optionally set the repository secrets `PACKAGIST_USERNAME` and `PACKAGIST_TOKEN` so the same workflow can also trigger a Packagist update through the API.
 
 ## License
 
