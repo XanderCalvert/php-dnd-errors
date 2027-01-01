@@ -44,6 +44,7 @@ DndErrors::boot([
 - `ranger`
 - `rogue`
 - `sorcerer`
+- `warlock`
 - `wizard`
 
 ## Adding an archetype
