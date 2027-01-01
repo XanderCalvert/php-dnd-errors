@@ -1,8 +1,27 @@
 {
     "name": "calvert/php-dnd-errors",
     "description": "Turn PHP errors into D&D encounter messages.",
+    "keywords": [
+        "php",
+        "errors",
+        "error-handler",
+        "dnd",
+        "dungeons-and-dragons",
+        "exceptions"
+    ],
+    "homepage": "https://github.com/XanderCalvert/php-dnd-errors",
     "type": "library",
     "license": "MIT",
+    "authors": [
+        {
+            "name": "Matt Calvert",
+            "homepage": "https://github.com/XanderCalvert"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/XanderCalvert/php-dnd-errors/issues",
+        "source": "https://github.com/XanderCalvert/php-dnd-errors"
+    },
     "require": {
         "php": "^8.1"
     },
