@@ -23,6 +23,7 @@
     "scripts": {
         "check": "phpcs --standard=PSR12 src/",
         "fix": "phpcbf --standard=PSR12 src/",
+        "lint": "phpcs",
         "test": "phpunit"
     },
     "minimum-stability": "stable"
